@@ -1,0 +1,64 @@
+# ===================================================================
+# config.yaml — 全局超参数（stage 5d）
+# ===================================================================
+# 所有超参数集中管理；run.py 读取此文件作为默认配置，
+# 命令行参数 --config 可覆盖路径，其它 CLI 参数覆盖同名字段。
+
+# ------ 星座参数 ------
+constellation:
+  grid: "3x3"             # "3x3" 或 "5x5"
+  altitude_km: 600
+  inclination_deg: 86.0
+  N: 9                    # 卫星总数（3×3=9, 5×5=25）
+  C: 8                    # 可用信道数（3×3: 8, 5×5: 16）
+  M: 4                    # 可用波束数
+  users_per_sat: 2
+  d_th_km: 2000           # 干扰距离阈值 [km]
+
+# ------ 网络参数 ------
+network:
+  d_node: 64              # GAT 节点特征维度
+  d_hidden_enc: 128       # 编码器 MLP 隐藏层维度
+  n_gat_layers: 2         # GAT 层数（L_GAT）
+  gat_heads: 4            # 多头注意力头数
+  rank_r: 4               # 低秩交互项秩
+  batch_size: 32          # Mini-batch 大小
+  lr: 0.001               # 学习率
+  gamma: 0.95             # 折扣因子 γ
+  tau: 0.005              # 目标网络软更新系数
+  eps_start: 1.0          # ε 起始值
+  eps_min: 0.05           # ε 最低值
+  eps_decay_steps: 20000  # ε 线性退火步数
+  replay_capacity: 100000 # 回放缓冲区大小 D_max
+  target_sync_steps: 200  # 目标网络同步周期（硬同步）
+  lambda_warmup_steps: 20000  # λ 从 0→1 课程学习步数
+  grad_clip: 10.0         # 梯度裁剪阈值
+
+# ------ 博弈参数 ------
+game:
+  C: 8                    # 同 constellation.C（冗余以便独立调参）
+  M: 4
+  beta: 0.3               # 利他系数 β
+  rho_phi: 0.1            # 势函数奖励塑形权重 ρ_Φ（= env.lam）
+  beta_h: 0.4             # 理论预测 Hopf 边界 β_H（用于绘图虚线）
+  beta_ms: 0.8            # 理论预测多稳态边界 β_ms
+
+# ------ 实验参数 ------
+experiment:
+  epochs: 500             # 每轮实验迭代数 T
+  seeds: [0, 1, 2, 3, 4]  # 5 个随机种子
+  log_interval: 10        # 每 N 步打印一次日志
+  eval_window: 100        # 稳态评估窗口（最后 N 步均值）
+  convergence_window: 50  # 收敛判定的滑动窗口大小 W
+  convergence_ratio: 0.95 # 达到 final_U × 0.95 视为收敛
+  sa_iter: 1000           # 集中式 SA 迭代次数
+  beta_sweep:
+    start: 0.0
+    end: 1.5
+    step: 0.1
+
+# ------ 路径参数 ------
+paths:
+  output_dir: "stage_outputs"
+  results_prefix: "stage5"
+  log_dir: "logs"
